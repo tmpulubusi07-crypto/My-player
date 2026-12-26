@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f5e6ff" id="metaTheme" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Whimsy Player" />
+  <title>Whimsy Music Box 🌙</title>
+
+  <link id="appleIcon" rel="apple-touch-icon" href="" />
+  <link id="favIcon" rel="icon" type="image/svg+xml" href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+
+  <style>
+    :root {
+      --bg1: #fff0f6;
+      --bg2: #f3e8ff;
+      --bg3: #e0f2fe;
+      --card: rgba(255, 255, 255, 0.85);
+      --border: rgba(255, 255, 255, 0.95);
+      --ink: #3c2a4d;
+      --muted: #846a9c;
+      --accent: #9333ea;
+      --title-grad: linear-gradient(120deg, #9333ea, #ec4899);
+      --btn-grad: linear-gradient(135deg, #ec4899, #9333ea);
+      --soft-btn: #f7ecff;
+      --soft-btn-text: #6b21a8;
+      --aura-1: rgba(244, 114, 182, 0.42);
+      --aura-2: rgba(192, 132, 252, 0.18);
+      --seek-bg: #f0dffb;
+      --label-grad: linear-gradient(135deg, #fbcfe8, #e9d5ff, #bae6fd);
+      --row-active: linear-gradient(120deg, #fce7f3, #f3e8ff);
+      --row-border: #e9d5ff;
+      --upload-border: #d8b4fe;
+      --upload-text: #7e22ce;
+    }
+
+    body.pink-theme {
+      --bg1: #ffd6e8;
+      --bg2: #ffb8dc;
+      --bg3: #ff99cc;
+      --card: rgba(255, 240, 246, 0.9);
+      --border: rgba(255, 255, 255, 0.95);
+      --ink: #4a102a;
+      --muted: #9e3d6b;
+      --accent: #e60073;
+      --title-grad: linear-gradient(120deg, #b8005c, #ff1a8c);
+      --btn-grad: linear-gradient(135deg, #ff3399, #e60073);
+      --soft-btn: #ffd6e8;
+      --soft-btn-text: #b8005c;
+      --aura-1: rgba(255, 26, 140, 0.42);
+      --aura-2: rgba(255, 128, 191, 0.22);
+      --seek-bg: #ffcce6;
+      --label-grad: linear-gradient(135deg, #ff99cc, #ffd6e8, #ffb3d9);
+      --row-active: linear-gradient(120deg, #ffd6e8, #ffc2e0);
+      --row-border: #ff8cc6;
+      --upload-border: #ff66b2;
+      --upload-text: #b8005c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(155deg, var(--bg1) 0%, var(--bg2) 52%, var(--bg3) 100%);
+      color: var(--ink);
+      padding: 20px 16px 60px;
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.35s ease, color 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .sky {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .sparkle {
+      position: absolute;
+      bottom: -30px;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-112vh) rotate(24deg) scale(1.15); opacity: 0; }
+    }
+
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header { text-align: center; }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--soft-btn-text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      background: var(--title-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+
+    .player-card {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--border);
+      border-radius: 30px;
+      padding: 24px 20px 22px;
+      box-shadow: 0 20px 45px rgba(147, 51, 234, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .record-stage {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: grid;
+      place-items: center;
+    }
+    .aura {
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--aura-1), var(--aura-2), transparent 70%);
+      filter: blur(10px);
+      opacity: 0.55;
+    }
+    .playing .aura { opacity: 1; animation: pulseAura 2.4s ease-in-out infinite; }
+    @keyframes pulseAura {
+      0%, 100% { transform: scale(0.96); }
+      50% { transform: scale(1.09); }
+    }
+
+    .vinyl {
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle at center, #2d1e3e 0px, #2d1e3e 3px, #3b2752 4px, #2d1e3e 5px);
+      box-shadow: 0 14px 30px rgba(60, 42, 77, 0.28);
+      display: grid;
+      place-items: center;
+      position: relative;
+      animation: spin 10s linear infinite;
+      animation-play-state: paused;
+    }
+    .playing .vinyl { animation-play-state: running; }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-label {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: var(--label-grad);
+      border: 4px solid #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.9rem;
+    }
+    .spindle {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff7ff;
+      border: 2px solid var(--accent);
+    }
+
+    .track-info { text-align: center; width: 100%; }
+    .track-title { font-size: 1.15rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-sub { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+
+    .progress-wrap { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+    .seek {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--seek-bg);
+      outline: none;
+      cursor: pointer;
+    }
+    .seek::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--btn-grad);
+      border: 3px solid #fff;
+    }
+    .times { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+
+    .controls { display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .ctrl-btn {
+      border: none;
+      background: var(--soft-btn);
+      color: var(--soft-btn-text);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .ctrl-btn.active { outline: 2px solid var(--accent); }
+
+    .play-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      background: var(--btn-grad);
+      color: #fff;
+      font-size: 1.5rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(230, 0, 115, 0.28);
+    }
+
+    .upload-label {
+      width: 100%;
+      border: 2px dashed var(--upload-border);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--upload-text);
+      border-radius: 20px;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-align: center;
+      cursor: pointer;
+      display: block;
+    }
+    .upload-label input { display: none; }
+
+    .playlist-card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+    }
+    .playlist-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 4px; }
+    .playlist-head h2 { font-size: 0.95rem; font-weight: 800; }
+    .playlist-head span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    .track-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.78);
+      cursor: pointer;
+    }
+    .row.current { background: var(--row-active); border: 1px solid var(--row-border); }
+    .row-icon { font-size: 1.1rem; }
+    .row-name { flex: 1; font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-del { border: none; background: transparent; color: #a89bb5; font-size: 1.1rem; cursor: pointer; padding: 0 4px; }
+
+    .empty-msg { text-align: center; font-size: 0.85rem; color: var(--muted); padding: 18px 8px; }
+    .note { text-align: center; font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="sky" id="sky"></div>
+
+  <div class="wrap">
+    <header>
+      <button class="theme-btn" id="themeBtn" type="button">🎀 Pink Mode</button>
+      <h1>Whimsy Music Box</h1>
+      <p>Upload your favorite songs &amp; let them spin ✨</p>
+    </header>
+
+    <div class="player-card" id="playerCard">
+      <div class="record-stage">
+        <div class="aura"></div>
+        <div class="vinyl">
+          <div class="vinyl-label" id="vinylEmoji">🌙</div>
+          <div class="spindle"></div>
+        </div>
+      </div>
+
+      <div class="track-info">
+        <div class="track-title" id="trackTitle">No song playing yet</div>
+        <div class="track-sub" id="trackSub">Tap below to add music from your phone</div>
+      </div>
+
+      <div class="progress-wrap">
+        <input type="range" id="seekBar" class="seek" value="0" min="0" max="100" step="0.1" />
+        <div class="times">
+          <span id="curTime">0:00</span>
+          <span id="durTime">0:00</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl-btn" id="shuffleBtn" type="button" title="Shuffle">🔀</button>
+        <button class="ctrl-btn" id="prevBtn" type="button" title="Previous">⏮</button>
+        <button class="play-btn" id="playBtn" type="button" title="Play/Pause">▶</button>
+        <button class="ctrl-btn" id="nextBtn" type="button" title="Next">⏭</button>
+        <button class="ctrl-btn" id="loopBtn" type="button" title="Repeat">🔁</button>
+      </div>
+    </div>
+
+    <label class="upload-label">
+      + Upload music from your phone (.mp3, .m4a, .wav)
+      <input type="file" id="fileInput" accept="audio/*" multiple />
+    </label>
+
+    <div class="playlist-card">
+      <div class="playlist-head">
+        <h2>Your Queue 🎀</h2>
+        <span id="queueCount">0 songs</span>
+      </div>
+      <div class="track-list" id="trackList">
+        <div class="empty-msg">Your music box is waiting for its first melody 🌸</div>
+      </div>
+    </div>
+
+    <p class="note">Open your GitHub Pages link and tap <strong>Add to Home Screen</strong> to keep it on your phone.<br>Uploaded songs stay private for this session while open.</p>
+  </div>
+
+  <audio id="audio"></audio>
+
+  <script>
+    (function () {
+      function safeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+
+      try {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#f3e8ff"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="96">🎶</text></svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        document.getElementById("appleIcon").href = iconUrl;
+        document.getElementById("favIcon").href = iconUrl;
+
+        const manifest = {
+          name: "Whimsy Music Box",
+          short_name: "Whimsy",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#fff0f6",
+          theme_color: "#f5e6ff",
+          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        document.getElementById("manifestLink").href =
+          "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+      } catch (_) {}
+
+      const themeBtn = document.getElementById("themeBtn");
+      const metaTheme = document.getElementById("metaTheme");
+      function applyTheme(isPink) {
+        document.body.classList.toggle("pink-theme", isPink);
+        themeBtn.textContent = isPink ? "🌙 Pastel Mode" : "🎀 Pink Mode";
+        if (metaTheme) metaTheme.content = isPink ? "#ffb8dc" : "#f5e6ff";
+        safeSet("whimsy_music_theme_v1", isPink ? "pink" : "pastel");
+      }
+      applyTheme(safeGet("whimsy_music_theme_v1") === "pink");
+      themeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("pink-theme")));
+
+      const sky = document.getElementById("sky");
+      const skyIcons = ["✨", "♪", "♫", "🌙", "🌸", "💫"];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement("div");
+        el.className = "sparkle";
+        el.textContent = skyIcons[i % skyIcons.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (13 + Math.random() * 13) + "px";
+        el.style.animationDuration = (11 + Math.random() * 12) + "s";
+        el.style.animationDelay = (-Math.random() * 18) + "s";
+        sky.appendChild(el);
+      }
+
+      const audio = document.getElementById("audio");
+      const playerCard = document.getElementById("playerCard");
+      const playBtn = document.getElementById("playBtn");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const loopBtn = document.getElementById("loopBtn");
+      const seekBar = document.getElementById("seekBar");
+      const curTime = document.getElementById("curTime");
+      const durTime = document.getElementById("durTime");
+      const trackTitle = document.getElementById("trackTitle");
+      const trackSub = document.getElementById("trackSub");
+      const vinylEmoji = document.getElementById("vinylEmoji");
+      const trackList = document.getElementById("trackList");
+      const queueCount = document.getElementById("queueCount");
+      const fileInput = document.getElementById("fileInput");
+
+      const VINYL_ICONS = ["🌙", "🌸", "🦋", "✨", "🎀", "☁️", "💫"];
+      let tracks = [];
+      let currentIndex = -1;
+      let isShuffle = false;
+      let isLoop = false;
+
+      function formatTime(sec) {
+        if (!isFinite(sec)) return "0:00";
+        return `${Math.floor(sec / 60)}:${Math.floor(sec % 60).toString().padStart(2, "0")}`;
+      }
+      function cleanName(name) {
+        return name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ");
+      }
+
+      function renderQueue() {
+        queueCount.textContent = `${tracks.length} ${tracks.length === 1 ? "song" : "songs"}`;
+        if (!tracks.length) {
+          trackList.innerHTML = `<div class="empty-msg">Your music box is waiting for its first melody 🌸</div>`;
+          return;
+        }
+        trackList.innerHTML = "";
+        tracks.forEach((t, idx) => {
+          const row = document.createElement("div");
+          row.className = `row ${idx === currentIndex ? "current" : ""}`;
+          row.innerHTML = `
+            <span class="row-icon">${idx === currentIndex && !audio.paused ? "🎶" : t.icon}</span>
+            <span class="row-name">${t.title}</span>
+            <button class="row-del" type="button" title="Remove">×</button>
+          `;
+          row.addEventListener("click", (e) => {
+            if (e.target.classList.contains("row-del")) {
+              URL.revokeObjectURL(t.url);
+              tracks.splice(idx, 1);
+              if (!tracks.length) {
+                audio.pause();
+                audio.removeAttribute("src");
+                currentIndex = -1;
+                trackTitle.textContent = "No song playing yet";
+                trackSub.textContent = "Tap below to add music from your phone";
+                playerCard.classList.remove("playing");
+                playBtn.textContent = "▶";
+                seekBar.value = 0;
+                curTime.textContent = "0:00";
+                durTime.textContent = "0:00";
+              } else if (idx === currentIndex) {
+                loadTrack(idx % tracks.length, true);
+              } else if (idx < currentIndex) {
+                currentIndex--;
+              }
+              renderQueue();
+              return;
+            }
+            loadTrack(idx, true);
+          });
+          trackList.appendChild(row);
+        });
+      }
+
+      function loadTrack(index, autoplay = true) {
+        if (index < 0 || index >= tracks.length) return;
+        currentIndex = index;
+        const t = tracks[index];
+        audio.src = t.url;
+        trackTitle.textContent = t.title;
+        trackSub.textContent = `Track ${index + 1} of ${tracks.length} • From your phone`;
+        vinylEmoji.textContent = t.icon;
+        if (autoplay) audio.play().catch(() => {});
+        renderQueue();
+      }
+
+      function nextTrack() {
+        if (!tracks.length) return;
+        if (isShuffle && tracks.length > 1) {
+          let next = currentIndex;
+          while (next === currentIndex) next = Math.floor(Math.random() * tracks.length);
+          loadTrack(next, true);
+        } else {
+          loadTrack((currentIndex + 1) % tracks.length, true);
+        }
+      }
+
+      function prevTrack() {
+        if (!tracks.length) return;
+        if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+        loadTrack((currentIndex - 1 + tracks.length) % tracks.length, true);
+      }
+
+      fileInput.addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const wasEmpty = tracks.length === 0;
+        files.forEach((file) => {
+          tracks.push({
+            title: cleanName(file.name),
+            url: URL.createObjectURL(file),
+            icon: VINYL_ICONS[Math.floor(Math.random() * VINYL_ICONS.length)]
+          });
+        });
+        fileInput.value = "";
+        if (wasEmpty) loadTrack(0, false);
+        else renderQueue();
+      });
+
+      playBtn.addEventListener("click", () => {
+        if (!tracks.length) { fileInput.click(); return; }
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+      });
+
+      audio.addEventListener("play", () => { playerCard.classList.add("playing"); playBtn.textContent = "⏸"; renderQueue(); });
+      audio.addEventListener("pause", () => { playerCard.classList.remove("playing"); playBtn.textContent = "▶"; renderQueue(); });
+      audio.addEventListener("timeupdate", () => {
+        if (!audio.duration) return;
+        seekBar.value = (audio.currentTime / audio.duration) * 100;
+        curTime.textContent = formatTime(audio.currentTime);
+        durTime.textContent = formatTime(audio.duration);
+      });
+      seekBar.addEventListener("input", () => {
+        if (!audio.duration) return;
+        audio.currentTime = (seekBar.value / 100) * audio.duration;
+      });
+      audio.addEventListener("ended", () => {
+        if (isLoop) { audio.currentTime = 0; audio.play().catch(() => {}); }
+        else nextTrack();
+      });
+      nextBtn.addEventListener("click", nextTrack);
+      prevBtn.addEventListener("click", prevTrack);
+      shuffleBtn.addEventListener("click", () => { isShuffle = !isShuffle; shuffleBtn.classList.toggle("active", isShuffle); });
+      loopBtn.addEventListener("click", () => { isLoop = !isLoop; loopBtn.classList.toggle("active", isLoop); });
+    })();
+  </script>
+</body>
+</html>
